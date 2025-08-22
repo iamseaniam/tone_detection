@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 import tensorflow as tf
 from tensorflow.keras.preprocessing.image import ImageDataGenerator
-
+# EarlyStopping and checkpoints #* 8-22-25
+from tensorflow.keras.callbacks import EarlyStopping, ModelCheckpoint
 
 train_dir = 'C:/Users/seana/OneDrive/Documents/tone_detection/dataset/train'
 validation_data_dir = 'C:/Users/seana/OneDrive/Documents/tone_detection/dataset/valid'
@@ -45,7 +46,8 @@ datagen = ImageDataGenerator(
     validation_split=0.2,
     horizontal_flip=True,
     width_shift_range=0.1,
-
+    height_shift_range=0.1,  # added height shift for more agumentation #* 8-22-25
+    rotation_range=15,  # added rotation for more agumentation #* 8-22-25
     zoom_range=0.1
 )
 
@@ -74,5 +76,12 @@ history = model.fit(
     train_gen,
     validation_data=val_gen,
     epochs=30)
+
+# Callbacks for early stopping and saving the best model #* 8-22-25
+callbacks = [
+    EarlyStopping(monitor='val_loss', patience=5, restore_best_weights=True),
+    ModelCheckpoint('emotion_cnn.h5', save_best_only=True)
+]
+
 
 model.save('emotion_cnn.h5')
